@@ -59,29 +59,21 @@ A function signature that changed six months ago, a parameter that was renamed, 
 
 ## Install
 
+**Claude Code** — install and wire up MCP in one shot:
+
+```bash
+pip install doculayer && claude mcp add doculayer -- doculayer mcp
+```
+
+That's it. Restart Claude Code and `doculayer_search`, `doculayer_fetch`, `doculayer_symbol`, and `doculayer_sources` are live.
+
+**Everywhere else** — install the package, then point your MCP client at it:
+
 ```bash
 pip install doculayer
 ```
 
-Requires Python 3.10+.
-
-## Get started (30 seconds)
-
-```bash
-# Search pydantic docs for "field validators"
-doculayer search "field validators" --source pydantic
-
-# Fetch the AsyncClient section of httpx docs
-doculayer fetch httpx --section AsyncClient
-
-# Resolve a package to its docs URL
-doculayer resolve nextjs
-
-# Start as an MCP server
-doculayer mcp
-```
-
-**MCP config** (add to `claude_desktop_config.json` or equivalent):
+MCP config (paste into `claude_desktop_config.json` or your client's equivalent):
 
 ```json
 {
@@ -93,6 +85,8 @@ doculayer mcp
   }
 }
 ```
+
+Requires Python 3.10+.
 
 **Library:**
 

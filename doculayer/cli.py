@@ -99,11 +99,16 @@ def resolve(identifier: str) -> None:
 @main.command()
 def sources() -> None:
     """List packages with built-in llms.txt support."""
-    from .sources.registry import KNOWN_LLMS_TXT
+    from .sources.registry import KNOWN_LLMS_TXT, KNOWN_URLS
 
     click.echo("Packages with llms.txt support (fast targeted access):")
     for name in sorted(KNOWN_LLMS_TXT):
         click.echo(f"  {name}")
+    if KNOWN_URLS:
+        click.echo()
+        click.echo("Packages with direct URL shortcuts:")
+        for name, url in sorted(KNOWN_URLS.items()):
+            click.echo(f"  {name:<16} {url}")
     click.echo()
     click.echo("Identifier formats:  bare-name · pypi: · npm: · gh: · https://")
 

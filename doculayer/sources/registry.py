@@ -16,9 +16,10 @@ from typing import Optional
 import httpx
 
 
-# ── shortcut table ────────────────────────────────────────────────────────────
-# Pre-validated llms.txt hosts for popular packages.
-# Key = bare name users type; value = domain that hosts the llms.txt.
+# ── shortcut table: llms.txt hosts ───────────────────────────────────────────
+# Key = bare name; value = full llms.txt URL.
+# resolve_identifier strips these to the base domain and lets GenericDocSource
+# probe for llms.txt at standard paths.
 
 KNOWN_LLMS_TXT: dict[str, str] = {
     "anthropic":    "https://docs.anthropic.com/llms.txt",
@@ -36,6 +37,13 @@ KNOWN_LLMS_TXT: dict[str, str] = {
     "tailwindcss":  "https://tailwindcss.com/llms.txt",
     "vite":         "https://vite.dev/llms.txt",
     "vue":          "https://vuejs.org/llms.txt",
+}
+
+# ── shortcut table: direct URL sources ────────────────────────────────────────
+# Packages without llms.txt — bare name maps to a fetchable URL used as-is.
+
+KNOWN_URLS: dict[str, str] = {
+    "ponytail": "https://github.com/DietrichGebert/ponytail",
 }
 
 _UA = {"User-Agent": "DocuLayer/1.0 (live-doc-layer)"}
@@ -59,12 +67,17 @@ async def resolve_identifier(identifier: str) -> Optional[str]:
     if ident.startswith("npm:"):
         return await _from_npm(ident[4:])
 
-    # Shortcut table → strip to base domain
     lower = ident.lower()
+
+    # Shortcut table for llms.txt hosts → strip to base domain
     if lower in KNOWN_LLMS_TXT:
         from urllib.parse import urlparse
         p = urlparse(KNOWN_LLMS_TXT[lower])
         return f"{p.scheme}://{p.netloc}"
+
+    # Direct URL shortcuts — used as-is
+    if lower in KNOWN_URLS:
+        return KNOWN_URLS[lower]
 
     # Unqualified: PyPI first, npm fallback
     return await _from_pypi(ident) or await _from_npm(ident)
@@ -80,12 +93,25 @@ async def _from_pypi(name: str) -> Optional[str]:
                 return None
             info = r.json().get("info", {})
             urls = info.get("project_urls") or {}
-            for key in ("Documentation", "Docs", "Homepage", "Home"):
+            # Prefer human-readable docs over VCS repo URLs.
+            # Homepage is tried first: many packages set it to the real docs
+            # site while Documentation points to a JS-rendered API reference.
+            for key in ("Homepage", "Documentation", "Docs", "Home"):
+                v = urls.get(key, "")
+                if v and not _is_vcs_url(v):
+                    return v
+            # Fallback: any URL including VCS
+            for key in ("Homepage", "Documentation", "Docs", "Home"):
                 if urls.get(key):
                     return urls[key]
             return info.get("home_page") or None
     except Exception:
         return None
+
+
+def _is_vcs_url(url: str) -> bool:
+    """Return True if *url* is a source-code host, not a docs site."""
+    return any(h in url for h in ("github.com", "gitlab.com", "bitbucket.org"))
 
 
 async def _from_npm(name: str) -> Optional[str]:

@@ -21,7 +21,7 @@ from mcp.server.fastmcp import FastMCP
 from .config import get_config
 from .core.fetcher import DocFetcher
 from .sources.generic import GenericDocSource
-from .sources.registry import KNOWN_LLMS_TXT, resolve_identifier
+from .sources.registry import KNOWN_LLMS_TXT, KNOWN_URLS, resolve_identifier
 
 # ── server ────────────────────────────────────────────────────────────────────
 
@@ -234,6 +234,13 @@ async def doculayer_sources() -> str:
     ]
     for name in sorted(KNOWN_LLMS_TXT):
         lines.append(f"- `{name}`")
+
+    if KNOWN_URLS:
+        lines += ["", "### Packages with direct URL shortcuts"]
+        for name, url in sorted(KNOWN_URLS.items()):
+            from urllib.parse import urlparse
+            domain = urlparse(url).netloc
+            lines.append(f"- `{name}` → {domain}")
 
     lines += [
         "",
