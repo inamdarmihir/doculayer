@@ -13,12 +13,12 @@ Content is fetched from the real documentation site — never generated.
 
 from __future__ import annotations
 
-import time
 from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
 
 from .config import get_config
+from .core.citation import attr_header
 from .core.fetcher import DocFetcher
 from .sources.generic import GenericDocSource
 from .sources.registry import KNOWN_LLMS_TXT, KNOWN_URLS, resolve_identifier
@@ -48,17 +48,6 @@ _fetcher = DocFetcher(
 )
 
 
-# ── formatting helpers ────────────────────────────────────────────────────────
-
-def _attr_header(url: str, fetched_at: float, from_cache: bool) -> str:
-    age = time.time() - fetched_at
-    age_s = (
-        f"{int(age)}s" if age < 60
-        else f"{int(age / 60)}m" if age < 3600
-        else f"{int(age / 3600)}h"
-    )
-    note = " (cached)" if from_cache else " (live fetch)"
-    return f"> **Source**: {url}  \n> **Fetched**: {age_s} ago{note}"
 
 
 async def _build_source(identifier: str) -> tuple[Optional[str], Optional[GenericDocSource]]:
@@ -110,7 +99,7 @@ async def doculayer_search(
     parts = [f"## '{query}' in {source}\n"]
     for i, r in enumerate(results, 1):
         s = r.section
-        attr = _attr_header(s.source_url, s.fetched_at, s.from_cache)
+        attr = attr_header(s.source_url, s.fetched_at, s.from_cache)
         body = s.trimmed(_cfg.max_section_words)
         parts.append(f"### {i}. {s.title}  *(score {r.score:.2f})*\n{attr}\n\n{body}")
 
@@ -145,18 +134,16 @@ async def doculayer_fetch(
                     f"URL: {url}\n\n"
                     "Use doculayer_fetch without section= to see available headings."
                 )
-            attr = _attr_header(s.source_url, s.fetched_at, s.from_cache)
-            return f"## {s.title}\n{attr}\n\n{s.content}"
+            return s.cited_content
 
         sections = await doc_source.fetch_page()
         if not sections:
             return f"No parseable content at {url}."
 
-        s0 = sections[0]
-        attr = _attr_header(s0.source_url, s0.fetched_at, s0.from_cache)
         limit = _cfg.max_section_words * 4
-        parts = [attr]
+        parts: list[str] = []
         total = 0
+        last_url = ""
         for s in sections:
             wc = len(s.content.split())
             if total + wc > limit:
@@ -164,6 +151,10 @@ async def doculayer_fetch(
                     "\n*(content truncated — use `section=` to target a specific heading)*"
                 )
                 break
+            # Emit a new citation header whenever the source URL changes.
+            if s.source_url != last_url:
+                parts.append(attr_header(s.source_url, s.fetched_at, s.from_cache))
+                last_url = s.source_url
             parts.append(s.content)
             total += wc
 
@@ -212,7 +203,7 @@ async def doculayer_symbol(
 
     best = results[0]
     s = best.section
-    attr = _attr_header(s.source_url, s.fetched_at, s.from_cache)
+    attr = attr_header(s.source_url, s.fetched_at, s.from_cache)
     return f"## `{symbol}`\n{attr}\n\n{s.trimmed(_cfg.max_section_words * 2)}"
 
 

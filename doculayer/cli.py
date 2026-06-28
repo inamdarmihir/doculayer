@@ -2,6 +2,7 @@
 
 Usage
 -----
+  doculayer setup                      # auto-detect IDE and install MCP server
   doculayer search "dependency injection" --source fastapi
   doculayer fetch httpx --section AsyncClient
   doculayer resolve pydantic
@@ -18,6 +19,7 @@ import click
 
 from . import fetch as _fetch
 from . import search as _search
+from .setup_wizard import setup as _setup_cmd
 from .sources.registry import resolve_identifier
 
 
@@ -26,6 +28,9 @@ from .sources.registry import resolve_identifier
 def main() -> None:
     """DocuLayer: live documentation access for AI agents."""
 
+
+
+main.add_command(_setup_cmd)
 
 # ── search ─────────────────────────────────────────────────────────────────────
 

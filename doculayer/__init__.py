@@ -21,6 +21,7 @@ Quick start
 from __future__ import annotations
 
 from .config import DocuLayerConfig, get_config
+from .core.citation import attr_header
 from .core.fetcher import DocFetcher, FetchResult
 from .core.parser import DocParser, DocSection
 from .core.search import DocSearcher, SearchResult
@@ -118,7 +119,7 @@ async def fetch(
     if section:
         s = await src.fetch_section(section)
         if s:
-            return f"> **Source**: {s.source_url}\n\n{s.content}"
+            return s.cited_content
         return f"Section '{section}' not found in {identifier} docs."
 
     sections = await src.fetch_page()
@@ -126,7 +127,7 @@ async def fetch(
         return f"No content found at {url}"
 
     s0 = sections[0]
-    header = f"> **Source**: {s0.source_url}  \n> **Fetched**: {s0.fetched_at:.0f}\n\n"
+    header = attr_header(s0.source_url, s0.fetched_at, s0.from_cache) + "\n\n"
     limit = cfg.max_section_words * 4
     parts: list[str] = []
     total = 0

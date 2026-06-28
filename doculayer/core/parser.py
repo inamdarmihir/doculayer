@@ -14,6 +14,8 @@ from typing import Optional
 import markdownify
 from bs4 import BeautifulSoup
 
+from .citation import attr_header
+
 
 @dataclass
 class DocSection:
@@ -31,6 +33,21 @@ class DocSection:
         if len(words) <= max_words:
             return self.content
         return " ".join(words[:max_words]) + "\n\n*(content truncated)*"
+
+    @property
+    def cited_content(self) -> str:
+        """Content with a Markdown blockquote citation prepended.
+
+        Use this property whenever returning documentation to a caller so
+        provenance is structurally inseparable from the text.  Example::
+
+            > **Source**: https://fastapi.tiangolo.com/tutorial/
+            > **Fetched**: 12s ago
+
+            ## Dependency Injection
+            ...
+        """
+        return f"{attr_header(self.source_url, self.fetched_at, self.from_cache)}\n\n{self.content}"
 
 
 # ── HTML noise selectors ──────────────────────────────────────────────────────
