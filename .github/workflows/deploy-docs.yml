@@ -8,22 +8,20 @@ on:
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
 
-# Grant GITHUB_TOKEN write access to push to gh-pages
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
-# Only one concurrent deploy; cancel in-flight runs on new push
+# Only one Pages deployment at a time; skip queued runs, keep the in-progress one
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    name: Build & Deploy Docusaurus
+  build:
+    name: Build Docusaurus
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,15 +43,19 @@ jobs:
         run: npm run build
         working-directory: website
 
-      - name: Add .nojekyll
-        run: touch website/build/.nojekyll
-
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: website/build
-          publish_branch: gh-pages
-          user_name: 'github-actions[bot]'
-          user_email: 'github-actions[bot]@users.noreply.github.com'
-          commit_message: 'docs: deploy ${{ github.sha }}'
+          path: website/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
