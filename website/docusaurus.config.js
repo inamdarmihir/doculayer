@@ -7,10 +7,10 @@ const config = {
   favicon: 'img/favicon.ico',
 
   url: 'https://inamdarmihir.github.io',
-  baseUrl: '/doculyayer/',
+  baseUrl: '/doculayer/',
 
   organizationName: 'inamdarmihir',
-  projectName: 'doculyayer',
+  projectName: 'doculayer',
   trailingSlash: false,
   deploymentBranch: 'gh-pages',
 
