@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" fill="none">
+  <rect x="4" y="4" width="32" height="32" rx="8" fill="#0a7bca"/>
+  <path d="M14 12h10c5.5 0 9 3.5 9 8s-3.5 8-9 8H14V12z" fill="white"/>
+  <path d="M18 16h6c2.8 0 4.8 1.8 4.8 4s-2 4-4.8 4h-6V16z" fill="#0a7bca"/>
+  <text x="46" y="26" font-family="system-ui,-apple-system,sans-serif" font-weight="700" font-size="16" fill="currentColor">DocuLayer</text>
+</svg>

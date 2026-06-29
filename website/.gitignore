@@ -1,0 +1,4 @@
+# Docusaurus generated/local files — never commit these
+build/
+.docusaurus/
+node_modules/

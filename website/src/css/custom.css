@@ -1,0 +1,30 @@
+/**
+ * Custom CSS for DocuLayer documentation site.
+ */
+
+:root {
+  --ifm-color-primary: #0a7bca;
+  --ifm-color-primary-dark: #0970b8;
+  --ifm-color-primary-darker: #096aad;
+  --ifm-color-primary-darkest: #07578f;
+  --ifm-color-primary-light: #0b86dc;
+  --ifm-color-primary-lighter: #0c8ce7;
+  --ifm-color-primary-lightest: #1e98ef;
+  --ifm-code-font-size: 90%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #4db3ff;
+  --ifm-color-primary-dark: #29a0ff;
+  --ifm-color-primary-darker: #1799ff;
+  --ifm-color-primary-darkest: #0084f5;
+  --ifm-color-primary-light: #71c3ff;
+  --ifm-color-primary-lighter: #83cbff;
+  --ifm-color-primary-lightest: #b3dfff;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+.hero--primary {
+  background: linear-gradient(135deg, #0a1628 0%, #0d2240 50%, #0a1628 100%);
+}
